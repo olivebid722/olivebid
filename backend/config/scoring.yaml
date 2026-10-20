@@ -1,0 +1,374 @@
+# =============================================================================
+# Tender relevance scoring profile.
+#
+# The score is a weighted aggregation of independent criteria, each of which
+# returns a normalised value in [0, 1] together with a human-readable
+# explanation. Nothing here is hardcoded in the engine: adding a criterion to
+# `weights` with a registered scorer name is enough to change the outcome.
+#
+# `version` is persisted alongside every computed score so that any ranking can
+# be reproduced or explained after the fact. BUMP IT whenever you edit weights.
+# =============================================================================
+version: "2026.5"
+name: "olivesoft-default"
+
+# Weights need not sum to 1: the engine normalises over the criteria that
+# actually produced a value, so a missing budget never penalises a tender.
+weights:
+  field_of_work: 0.38
+  deadline_proximity: 0.22
+  keywords: 0.13
+  budget: 0.09
+  # Raised from 0.05. At that level a software tender in a country Inetum does
+  # not operate in scored within a rounding error of one in Tunis, which made
+  # the criterion decorative. 0.13 lets geography separate two otherwise equal
+  # opportunities without ever outweighing whether the work is ours to do.
+  location: 0.13
+  organization: 0.05
+  # Secondary signals — enabled with a non-zero weight when the history table
+  # has enough volume to be meaningful.
+  cpv_similarity: 0.00
+  historical_success: 0.00
+  procurement_type: 0.00
+
+# Relevance bands drive the dashboard badges/colours.
+bands:
+  highly_relevant:
+    min_score: 0.75
+    label: "Highly Relevant"
+    color: "#1BD3BC"
+  relevant:
+    min_score: 0.50
+    label: "Relevant"
+    color: "#FFB454"
+  low_relevance:
+    min_score: 0.0
+    label: "Low Relevance"
+    color: "#6C7BB8"
+
+criteria:
+  # ---------------------------------------------------------------------------
+  field_of_work:
+    # ─────────────────────────────────────────────────────────────────────────
+    # OliveSoft's service catalogue — the five lines published on the company
+    # site. This is the definition of "is this consultation ours", and the
+    # highest-weighted criterion in the profile.
+    #
+    # Each line carries TWO vocabularies, and the distinction is the whole
+    # point:
+    #
+    #   `terms`         What OliveSoft calls its own offering: Snowflake,
+    #                   Power BI, MuleSoft, Sales Cloud. Used for SCORING,
+    #                   against a consultation's full text (title, description
+    #                   and any extracted PDF), where a buyer naming a product
+    #                   is decisive evidence.
+    #
+    #   `search_terms`  What a buyer actually writes in a notice title:
+    #                   "informatique décisionnelle", "entrepôt de données".
+    #                   Used for SEARCHING the portals.
+    #
+    # Searching a portal for "Snowflake" returns nothing — notices are not
+    # written in a vendor's vocabulary. Scoring on "données" alone would be too
+    # vague to separate a data platform from a records-management contract.
+    # Keeping the two apart is what makes both work.
+    #
+    # ⚠ The bare token "Tableau" is deliberately absent, for the same reason
+    # "SAGE" was in the previous profile: *tableau* is an ordinary French word,
+    # and "tableau de bord" or "tableau récapitulatif" appears in notices that
+    # have nothing to do with BI. Only "Tableau Software" names the vendor
+    # unambiguously. Term matching is whole-word, so short acronyms such as
+    # ETL, NLP and RAG are safe — see `_term_pattern` in `services/scoring.py`.
+    #
+    # WEIGHTS ARE ALL 1.0, deliberately. The previous profile set two lines at
+    # 0.9 and 0.95; nothing measured here justifies those numbers, and
+    # OliveSoft presents its five lines as equally core. An invented ranking
+    # reads exactly like a measured one once it is inside a score, and that is
+    # the confusion worth avoiding.
+    # ─────────────────────────────────────────────────────────────────────────
+    profiles:
+      - name: "Data Integration"
+        weight: 1.0
+        terms:
+          - "Talend"
+          - "MuleSoft"
+          - "SSIS"
+          - "Boomi"
+          - "Workato"
+          - "n8n"
+          - "Apache Kafka"
+          - "iPaaS"
+          - "ETL"
+          - "ELT"
+          - "SAP SuccessFactors"
+          - "intégration de données"
+          - "flux de données"
+          - "API management"
+        search_terms:
+          - "intégration de données"
+          - "interopérabilité"
+          - "échange de données"
+          - "urbanisation du système d'information"
+          - "middleware"
+
+      - name: "Data Platform"
+        weight: 1.0
+        terms:
+          - "Snowflake"
+          - "Databricks"
+          - "BigQuery"
+          - "Azure Synapse"
+          - "Delta Lake"
+          - "Apache Spark"
+          - "data lake"
+          - "datalake"
+          - "entrepôt de données"
+          - "datawarehouse"
+          - "data mart"
+          - "gouvernance des données"
+          - "qualité des données"
+          # Vocabulaire de la plateforme de données clients — l'une des quatre
+          # études de cas publiées par OliveSoft. Même lacune, révélée par
+          # CONS-2026-047.
+          - "référentiel client unique"
+          - "plateforme de données clients"
+          - "résolution d'identité"
+        search_terms:
+          - "entrepôt de données"
+          - "plateforme de données"
+          - "lac de données"
+          - "gouvernance des données"
+          - "big data"
+
+      - name: "BI & Dashboarding"
+        weight: 1.0
+        terms:
+          - "Power BI"
+          - "Tableau Software"
+          - "Qlik Sense"
+          - "Looker Studio"
+          - "Looker"
+          - "tableau de bord décisionnel"
+          - "reporting décisionnel"
+          - "couche sémantique"
+          - "business intelligence"
+          - "décisionnel"
+          - "dataviz"
+          - "data visualisation"
+        search_terms:
+          - "informatique décisionnelle"
+          - "business intelligence"
+          - "tableau de bord"
+          - "reporting"
+          - "pilotage de la performance"
+
+      - name: "AI Development"
+        weight: 1.0
+        terms:
+          - "machine learning"
+          - "apprentissage automatique"
+          - "deep learning"
+          - "NLP"
+          - "traitement du langage naturel"
+          - "computer vision"
+          - "vision par ordinateur"
+          - "IA générative"
+          - "intelligence artificielle"
+          - "LLM"
+          - "RAG"
+          - "modèle prédictif"
+          - "prévision de la demande"
+          # Présents dans `search_terms` mais absents d'ici : on cherchait donc
+          # un travail qu'on ne savait pas scorer. Révélé par la consultation
+          # CONS-2026-052 du corpus, notée 0.0 sur le domaine.
+          - "agent conversationnel"
+          - "chatbot"
+          - "IA conversationnelle"
+        search_terms:
+          - "intelligence artificielle"
+          - "apprentissage automatique"
+          - "analyse prédictive"
+          - "modèle prédictif"
+          - "agent conversationnel"
+
+      - name: "Salesforce Ecosystem"
+        weight: 1.0
+        terms:
+          - "Salesforce"
+          - "Sales Cloud"
+          - "Service Cloud"
+          - "Marketing Cloud"
+          - "Commerce Cloud"
+          - "Salesforce Flow"
+          - "Apex"
+          - "Lightning"
+        search_terms:
+          - "CRM"
+          - "gestion de la relation client"
+          - "Salesforce"
+          - "relation client"
+
+    # Below this similarity the criterion is considered a non-match (0.0).
+    floor: 0.15
+
+  # ---------------------------------------------------------------------------
+  deadline_proximity:
+    # Opportunities are worth more when there is *enough* time left to respond,
+    # and worthless once unreachable. The curve is therefore not monotonic.
+    min_viable_days: 5      # below this, responding is unrealistic -> heavy decay
+    ideal_min_days: 12      # start of the sweet spot -> score 1.0
+    ideal_max_days: 45      # end of the sweet spot -> score 1.0
+    horizon_days: 180       # beyond this the opportunity is too speculative
+    expired_score: 0.0
+    unknown_deadline_score: 0.35   # missing deadline: neutral-low, never 0
+
+  # ---------------------------------------------------------------------------
+  keywords:
+    # Positive keywords lift the score; blocking keywords zero the whole tender.
+    #
+    # The vocabulary here is OliveSoft's, not an ESN's. The previous profile
+    # rewarded "tierce maintenance", "infogérance" and "assistance technique" —
+    # body-shopping words that describe selling days, where this company sells
+    # data and AI projects.
+    match_mode: "weighted"     # weighted | count
+    saturation_at: 6           # number of distinct hits that reaches 1.0
+    include:
+      "données": 0.7
+      "data": 0.7
+      "décisionnel": 1.0
+      "tableau de bord": 0.9
+      "reporting": 0.8
+      "intégration": 0.9
+      "interopérabilité": 0.9
+      "migration": 0.8
+      "intelligence artificielle": 1.0
+      "apprentissage automatique": 1.0
+      "CRM": 0.9
+      "cloud": 0.7
+      "gouvernance": 0.8
+      "cadrage": 0.6
+      "audit": 0.7
+      "accompagnement": 0.6
+    exclude:
+      # Blocking terms are PHRASES on purpose, and the corpus proved why.
+      #
+      # "nettoyage des locaux" was in this list, and a cleaning contract titled
+      # "Prestation de nettoyage et d'entretien des locaux" slipped past it —
+      # the words are there, the phrase is not. The obvious repair is to block
+      # the bare word "nettoyage", and it is a trap: *nettoyage des données* is
+      # ordinary data-quality vocabulary, so that veto would refuse exactly the
+      # work OliveSoft sells. Same shape as the "SAGE" and "Tableau" traps in
+      # the service catalogue above. Variants are listed instead.
+      - "travaux de génie civil"
+      - "réfection de la toiture"
+      - "fourniture de carburant"
+      - "restauration collective"
+      - "gardiennage"
+      - "nettoyage des locaux"
+      - "nettoyage et d'entretien des locaux"
+      - "entretien des locaux"
+      - "mobilier de bureau"
+      - "matériel médical"
+
+  # ---------------------------------------------------------------------------
+  budget:
+    # Euros, and bands sized for this company's deals.
+    #
+    # The previous profile worked in dinars with an ideal band of 250 k to 5 M
+    # TND — roughly 75 k to 1.5 M EUR, calibrated for public contracts won by a
+    # large group. OliveSoft is a focused data consultancy: the consultations in
+    # the seed corpus run 100 k to 500 k EUR, and a 5 M project is one it would
+    # need a partner for, not its sweet spot.
+    currency: "EUR"
+    too_small_below: 40000        # under this the deal does not pay for itself
+    ideal_min: 120000
+    ideal_max: 900000
+    too_large_above: 4000000      # above this we would need a consortium
+    unknown_budget_score: 0.5     # missing budget is common: stay neutral
+    fx_to_currency:
+      EUR: 1.0
+      TND: 0.30
+      USD: 0.92
+      AED: 0.25
+
+  # ---------------------------------------------------------------------------
+  location:
+    # Paris is the commercial base; Tunis, Sfax and Dubai are delivery.
+    #
+    # France therefore leads, where the previous profile had it at 0.75 behind
+    # Tunisia. Tunisia stays high — two delivery centres make local work both
+    # credible and cheap to staff — and the Gulf follows the Dubai office.
+    preferred:
+      "France": 1.0
+      "Paris": 1.0
+      "Tunisie": 0.9
+      "Tunisia": 0.9
+      "Tunis": 0.9
+      "Sfax": 0.9
+      "Belgique": 0.8
+      "Luxembourg": 0.8
+      "Suisse": 0.7
+      "Émirats arabes unis": 0.8
+      "Dubai": 0.8
+      "Maroc": 0.6
+      "Algérie": 0.5
+    default_score: 0.3
+    unknown_score: 0.4
+
+  # ---------------------------------------------------------------------------
+  organization:
+    # Deliberately almost empty, and that is the point.
+    #
+    # The previous profile named nine preferred buyers — Tunisian ministries,
+    # the central bank, the AfDB, the EIB — because its owner answered public
+    # and donor-funded tenders. OliveSoft sells to private groups in retail,
+    # luxury and industry, and the published client list is not a list of
+    # *prospects*: naming existing clients here would score a consultation
+    # highly for coming from somebody already signed, which is backwards.
+    #
+    # So the criterion carries almost nothing until there is history to learn
+    # from, and `default_score` does the work. Its weight is 0.05; leaving it
+    # neutral costs very little and claiming knowledge we do not have costs
+    # more.
+    preferred: {}
+    default_score: 0.5
+    unknown_score: 0.5
+
+  # ---------------------------------------------------------------------------
+  cpv_similarity:
+    # Common Procurement Vocabulary. Matching is hierarchical: a shared 8-digit
+    # prefix scores higher than a shared 2-digit division.
+    preferred_codes:
+      - "72000000"   # IT services
+      - "72200000"   # Software programming and consultancy
+      - "72300000"   # Data services
+      - "72500000"   # Computer-related services
+      - "72600000"   # Computer support and consultancy
+      - "48000000"   # Software packages and information systems
+      - "79400000"   # Business and management consultancy
+    unknown_score: 0.4
+
+  # ---------------------------------------------------------------------------
+  historical_success:
+    # Win rate over *decided* submissions (`submissions` table) for the same
+    # buyer, falling back to the same sector. Pending bids are excluded: most
+    # awards are published months later, and counting them as losses would
+    # penalise every buyer with a slow procurement cycle.
+    #
+    # The weight above is 0.00 because the table starts empty. Raise it to
+    # ~0.05 once you have recorded a few dozen decided submissions — before
+    # then the criterion abstains anyway, so enabling it early is harmless but
+    # pointless. Bump `version` when you do.
+    min_samples: 5
+    prior: 0.5
+
+  # ---------------------------------------------------------------------------
+  procurement_type:
+    preferred:
+      "open": 1.0
+      "restricted": 0.8
+      "negotiated": 0.6
+      "framework_agreement": 0.9
+      "prior_information_notice": 0.5
+      "expression_of_interest": 0.7
+      "direct_award": 0.2
+    unknown_score: 0.5

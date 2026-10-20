@@ -1,0 +1,110 @@
+# =============================================================================
+# Seed connector — the OliveBid demonstration feed.
+#
+# A static portal served from `data/seed/pages`, which ships with the
+# application and is mounted into every container. The brief allows detection
+# from "public datasets, simulated feeds, or structured inputs"; this is the
+# simulated feed.
+#
+# It is NOT the `fixture` connector under another name. That one reads
+# `tests/fixtures/pages`, which runtime images exclude, so it reports
+# `fixtures_unavailable` and shows as degraded on the health screen — correct
+# for a test double, useless for a demonstration. The two are kept apart
+# because the test pages must stay frozen while this corpus grows with the
+# service catalogue.
+#
+# Content, provenance and the deliberate out-of-scope rows: see
+# `scripts/build_seed_feed.py`.
+# =============================================================================
+key: "seed"
+name: "Feed de démonstration OliveBid"
+enabled: true
+# Unlike the fixture source, this one ships: a demonstration that only works
+# in a dev checkout is not a demonstration.
+environments: ["development", "test", "production"]
+country: "France"
+language: "fr"
+timezone: "Europe/Paris"
+
+strategy: "static"
+
+base_url: "file://data/seed"
+fixtures_dir: "data/seed/pages"
+
+endpoints:
+  search: "/listing_page_{page}.html"
+  detail: "/detail_{reference}.html"
+
+pagination:
+  mode: "path"
+  page_param: "page"
+  start_page: 1
+  max_pages: 3
+  stop_on_empty_page: true
+
+filter_mapping:
+  # Everything is null on purpose. Naming a parameter here is a PROMISE that
+  # the source applied it, and the pipeline then skips its own check to avoid
+  # discarding what the portal was right to return. This connector serves
+  # static files and filters nothing, so it must claim nothing.
+  keywords: null
+  country: null
+  organization: null
+  procurement_type: null
+  publication_date_from: null
+  deadline_to: null
+
+selectors:
+  list_container: "table.tenders"
+  list_item: "table.tenders tbody tr"
+  no_results: "p.no-results"
+  item:
+    reference: "td.ref"
+    title: "td.title a"
+    detail_url: "td.title a@href"
+    buyer: "td.buyer"
+    publication_date: "td.published"
+    deadline: "td.deadline"
+    estimated_budget: "td.budget"
+  detail:
+    title: "h1"
+    description: "div.description"
+    buyer: "span.buyer"
+    deadline: "span.deadline"
+    estimated_budget: "span.budget"
+    location: "span.location"
+    sector: "span.sector"
+    cpv_codes: "span.cpv"
+    documents: "ul.docs a@href"
+
+parsing:
+  date_formats: ["%d/%m/%Y", "%Y-%m-%d"]
+  decimal_separator: ","
+  thousands_separator: " "
+  # OliveSoft's main market is France; the corpus is priced in euros.
+  default_currency: "EUR"
+
+required_fields: ["title", "source_url"]
+
+documents:
+  # The corpus carries its substance in the detail page rather than in attached
+  # PDFs, so there is nothing to fetch. Scoring therefore reads title plus
+  # description, which is why those descriptions are written long enough to be
+  # scoreable.
+  download: false
+
+http:
+  robots:
+    enabled: false
+  rate_limit:
+    enabled: false
+  retry:
+    max_attempts: 1
+  # This connector never touches the network, so there is nothing to protect —
+  # and leaving it on would make the offline test suite reach for Redis.
+  circuit_breaker:
+    enabled: false
+
+health:
+  min_expected_items: 1
+  max_acceptable_duration_seconds: 10

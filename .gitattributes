@@ -1,0 +1,39 @@
+# =============================================================================
+# Fins de ligne.
+#
+# Sans ce fichier, un clone sous Windows avec `core.autocrlf=true` — le défaut
+# de Git for Windows — réécrit CHAQUE fichier texte en CRLF à la sortie du
+# dépôt. Pour du Python ou du YAML c'est sans conséquence. Pour un script
+# exécuté DANS un conteneur Linux, c'est fatal et le message ne le dit pas :
+#
+#     #!/bin/sh\r\n   ->  le noyau cherche un interpréteur « /bin/sh\r »
+#                     ->  « 40-smarttender-config.sh: not found »
+#                     ->  exit 127, nginx ne démarre jamais, boucle de restart
+#
+# Le script existe, il est exécutable, et l'erreur annonce qu'il est
+# introuvable — parce que c'est le SHELL qui est introuvable, pas le script.
+# Mesuré sur le clone CSTAM : frontend en `Restarting (127)`, port 3000 muet,
+# pendant que les douze autres conteneurs étaient healthy.
+# =============================================================================
+
+# Normalisation en LF dans le dépôt, conversion selon la plateforme à la sortie.
+* text=auto
+
+# Exécutés dans des conteneurs Linux : LF, quelle que soit la machine.
+*.sh text eol=lf
+
+# Exécutés par Windows : CRLF, pour la raison symétrique.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binaires : aucune conversion, jamais.
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.7z binary
+*.zip binary
+*.onnx binary

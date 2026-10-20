@@ -1,0 +1,197 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smarttender-ingestion"
+version = "1.0.0"
+description = "SmartTender AI - Module 1: resilient multi-source tender detection and ingestion platform"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+
+dependencies = [
+    # --- API layer -------------------------------------------------------
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "email-validator>=2.1",
+
+    # --- Persistence -----------------------------------------------------
+    "SQLAlchemy>=2.0.29",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+    "asyncpg>=0.29",
+
+    # --- Async processing ------------------------------------------------
+    "celery[redis]>=5.3",
+    "redis>=5.0",
+    "flower>=2.0",
+
+    # --- Object storage --------------------------------------------------
+    "minio>=7.2",
+
+    # --- HTTP / scraping -------------------------------------------------
+    "httpx[http2]>=0.27",
+    "tenacity>=8.2",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.1",
+    "playwright>=1.42",
+    "python-dateutil>=2.9",
+
+    # --- Observability ---------------------------------------------------
+    "structlog>=24.1",
+    "prometheus-client>=0.20",
+
+    # --- Document text extraction ----------------------------------------
+    # Digital text extraction is a core capability, not an optional extra:
+    # without it, over half the scoring weight evaluates a title alone.
+    # All pure-Python, no system dependencies.
+    "pypdf>=4.0",
+    "python-docx>=1.1",
+    # Document generation: a .docx carrying Jinja placeholders, filled from a
+    # render context. Templates are uploaded by the Bureau d'Études rather than
+    # written by us, which is the whole point — a new bailleur format is a file
+    # to drop, not a release to ship. It also means a template is untrusted
+    # input containing executable Jinja, so every render goes through a
+    # SandboxedEnvironment (see app/services/templates.py).
+    "docxtpl>=0.16",
+    # The commercial proposal deck. Rendered without a template engine:
+    # a .pptx template holds text, not logic, so `services/deck.py`
+    # substitutes `{{ name }}` and nothing else. No engine also means no
+    # sandbox to get wrong — the Word path needs one because docxtpl makes
+    # a template executable, and this path simply never does.
+    "python-pptx>=0.6.23",
+    # Chiffrement au repos des cles d'API que les utilisateurs deposent.
+    # Une plateforme qui argumente sur la souverainete des donnees ne peut
+    # pas garder la cle OpenAI de son client en clair dans une colonne.
+    "cryptography>=42.0",
+    # Export PDF du deck. Un SECOND MOTEUR, pas une conversion : le PDF
+    # est rendu depuis le meme contexte que le .pptx, donc les deux disent
+    # la meme chose par construction. Convertir le .pptx aurait demande
+    # LibreOffice headless, soit ~400 Mo dans l'image pour un format de
+    # sortie. fpdf2 pese environ 200 ko et est du Python pur.
+    "fpdf2>=2.7",
+    # Spreadsheets are not incidental in a procurement dossier: the BPU and the
+    # DQE carry the price structure, and annexes named "Exigences, pénalités,
+    # livrables et indicateurs" are the requirements matrix itself. The
+    # completeness report showed these silently unread on 4 consultations.
+    "openpyxl>=3.1",
+    # Buyers publish dossiers as .7z as readily as .zip. Without this, an
+    # archive is opened or ignored depending on which tool the buyer happened
+    # to use — an arbitrary reason to lose a cahier des charges.
+    "py7zr>=0.21",
+
+    # --- OCR fallback for scanned documents -------------------------------
+    # pypdfium2 rasterises without Poppler (works identically on Windows and
+    # in the container) and is BSD/Apache licensed, unlike PyMuPDF's AGPL.
+    # pytesseract needs the `tesseract-ocr` binary, which the image installs;
+    # without it the platform logs a warning and skips OCR rather than failing.
+    "pypdfium2>=4.25",
+    "pytesseract>=0.3.10",
+    "opencv-python-headless>=4.9",
+    "numpy>=1.26",
+    "Pillow>=10.2",
+
+    # --- Vector index for matching ---------------------------------------
+    # Kept out of PostgreSQL: an ANN search over hundreds of thousands of
+    # passages is a different access pattern from the relational queries the
+    # rest of the platform makes.
+    "qdrant-client>=1.9",
+    # Sentence embeddings on CPU. onnxruntime keeps torch out of the image
+    # (2 GB against 60 MB) and the tokenizers wheel is native and fast.
+    "onnxruntime>=1.17",
+    "tokenizers>=0.15",
+
+    # --- Config / misc ---------------------------------------------------
+    "PyYAML>=6.0",
+    "orjson>=3.9",
+]
+
+[project.optional-dependencies]
+# Was the optional home of onnxruntime and tokenizers, back when embeddings
+# only powered an alternative *deduplication* backend the platform could
+# degrade away from. Matching cannot degrade away from them — without an
+# encoder there is nothing to search — so they moved into the core list and
+# this extra is kept only so `pip install .[semantic]` does not break.
+semantic = []
+# Optional libmagic escalation for MIME sniffing (the built-in signature
+# sniffer works without it and is the cross-platform default).
+magic = [
+    "python-magic>=0.4.27; sys_platform != 'win32'",
+    "python-magic-bin>=0.4.14; sys_platform == 'win32'",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=4.1",
+    "respx>=0.21",
+    "freezegun>=1.4",
+    "ruff>=0.3",
+    "mypy>=1.9",
+    "types-PyYAML",
+    "types-python-dateutil",
+]
+
+[project.scripts]
+smarttender-admin = "app.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "integration: requires live infrastructure (postgres/redis/minio)",
+    "network: performs real outbound network calls",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    # FastAPI's whole dependency model is function calls in defaults.
+    "B008",
+    # Exception names deliberately read as nouns (ValidationError, not
+    # ValidationException) to match the domain vocabulary.
+    "N818",
+    # Optional lifecycle hooks on BaseConnector (setup/teardown/authenticate)
+    # are intentionally concrete no-ops: a connector implements them only when
+    # it has something to do. Making them abstract would force every connector
+    # to write three empty methods.
+    "B027",
+    # Cleanup paths deliberately swallow exceptions with an explanatory
+    # comment; `contextlib.suppress` hides that comment's subject.
+    "SIM105",
+    # Filter guards in `_client_side_match` are one `if` per criterion on
+    # purpose — collapsing them produces unreadable multi-line conditions.
+    "SIM102",
+    "SIM108",
+    # Non-breaking spaces and typographic quotes are *data* here: the
+    # normalisers exist precisely to handle the characters French portals emit.
+    "RUF001",
+    "RUF002",
+    # SQLAlchemy declarative attributes (`type_annotation_map`, `__table_args__`)
+    # are mutable class-level values by design.
+    "RUF012",
+    # Word lists are written as whitespace-separated prose and split at import.
+    # A 90-element quoted list literal is unreadable and invites duplicates.
+    "SIM905",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Test doubles use mutable class attributes as configurable knobs.
+"tests/*" = ["RUF012"]
+
+[tool.mypy]
+python_version = "3.10"
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+ignore_missing_imports = true
