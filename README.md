@@ -32,9 +32,11 @@ Sous Windows, remplacer `preflight.sh` par `backend\scripts\preflight.cmd`.
 
 Puis ouvrir **<http://localhost:3000>**.
 
-Au premier chargement, la page d'accueil s'affiche ; le bouton *Entrer dans la
-plateforme* mène au tableau de bord. Elle ne se remontre pas ensuite — le logo
-en haut de la barre latérale y ramène.
+La racine affiche la page d'accueil — le logo OliveSoft en volume et les
+chiffres réels du corpus. Le bouton *Entrer dans la plateforme* mène au
+tableau de bord, à `/tableau-de-bord`. Revenir sur `localhost:3000` réaffiche
+l'accueil : il n'y a rien à vider pour recommencer une démonstration, et le
+logo de la barre latérale y ramène depuis n'importe quel écran.
 
 ### Prérequis
 

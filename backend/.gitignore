@@ -31,7 +31,16 @@ coverage.xml
 # contained a table definition. A fresh clone could not start the application.
 /models/
 
-data/
+# Les artefacts d'execution ne se versionnent pas : telechargements, caches,
+# fichiers produits. Le corpus de demonstration, lui, est du materiau source,
+# lu par `scripts/bootstrap_demo.py`. Exclu, il laissait un clone frais
+# amorcer une base vide pendant que le README annonce dix avis et quatorze CV
+# — exactement le piege decrit ci-dessus pour `/models/`.
+#
+# `data/*` et non `data/` : git ne redescend pas dans un dossier exclu, donc
+# une exception sur `data/seed/` ne serait jamais lue.
+data/*
+!data/seed/
 logs/
 *.log
 

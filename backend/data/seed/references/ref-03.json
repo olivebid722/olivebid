@@ -1,0 +1,25 @@
+{
+  "title": "Prévision de la demande par apprentissage automatique et tableaux de bord",
+  "service_line": "AI Development",
+  "sector": "Négoce de matières premières",
+  "client_label": "Un fournisseur industriel de matières premières",
+  "client_nameable": false,
+  "context": "Les prévisions d'approvisionnement étaient établies à dire d'expert. L'erreur de prévision se payait directement en coûts de stockage et en ruptures.",
+  "solution": "Construction d'un modèle prédictif sur l'historique de commandes, la saisonnalité et des variables externes, puis industrialisation et restitution des prévisions dans un tableau de bord destiné aux acheteurs. Chaque prévision est présentée avec les facteurs qui l'expliquent, pour qu'un acheteur puisse la contester.",
+  "outcome": "Des prévisions produites automatiquement et discutables par les acheteurs, au lieu d'un chiffre d'expert non reproductible.",
+  "technologies": [
+    "Python",
+    "scikit-learn",
+    "apprentissage automatique",
+    "modèle prédictif",
+    "prévision de la demande",
+    "Power BI"
+  ],
+  "year_start": 2022,
+  "year_end": 2023,
+  "duration_months": 9,
+  "team_size": 4,
+  "budget_band": "250 à 500 k€",
+  "provenance": "public",
+  "source_url": "https://www.olivesoft.fr/en/article/transforming-forecasting-with-ai-powered-dashboards"
+}

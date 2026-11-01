@@ -1,0 +1,23 @@
+{
+  "title": "Industrialisation du décisionnel pour un groupe industriel",
+  "service_line": "BI & Dashboarding",
+  "sector": "Industrie manufacturière",
+  "client_label": "Un groupe industriel français",
+  "client_nameable": false,
+  "context": "Une quarantaine de classeurs Excel servait de reporting de production, chacun maintenu par une personne différente et sans aucune reprise possible en cas d'absence.",
+  "solution": "Reprise des règles de calcul dans une couche sémantique partagée, construction des tableaux de bord sous Power BI, et formation des utilisateurs métier à la création de leurs propres vues.",
+  "outcome": "Un reporting de production qui ne dépend plus d'une personne, et des utilisateurs métier autonomes sur leurs analyses.",
+  "technologies": [
+    "Power BI",
+    "DAX",
+    "couche sémantique",
+    "SQL",
+    "reporting décisionnel"
+  ],
+  "year_start": 2022,
+  "year_end": 2023,
+  "duration_months": 7,
+  "team_size": 3,
+  "budget_band": "120 à 250 k€",
+  "provenance": "seed"
+}

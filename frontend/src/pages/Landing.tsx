@@ -34,11 +34,6 @@ import { LogoThree } from "../components/LogoThree";
  * disparaissent — ils ne sont pas remplacés par des valeurs plausibles.
  */
 
-/** Marqueur de première visite. L'entrée s'affiche une fois, pas à chaque
- *  chargement : un opérateur qui ouvre cet outil vingt fois par jour n'a pas
- *  à franchir un portail vingt fois. Elle reste atteignable à `/bienvenue`. */
-export const ENTERED_KEY = "olivebid.entered";
-
 interface Phase {
   key: string;
   label: string;
@@ -83,14 +78,8 @@ export function Landing() {
   function enter() {
     if (leaving) return;
     setLeaving(true);
-    try {
-      window.localStorage.setItem(ENTERED_KEY, "1");
-    } catch {
-      /* Mode privé, stockage refusé : l'entrée se réaffichera, et ce n'est
-         pas une raison de ne pas entrer. */
-    }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => navigate("/"), reduced ? 0 : 420);
+    window.setTimeout(() => navigate("/tableau-de-bord"), reduced ? 0 : 420);
   }
 
   // Entrée au clavier, sans avoir à atteindre le bouton. Une page qui n'a

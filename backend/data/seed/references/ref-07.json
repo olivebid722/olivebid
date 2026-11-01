@@ -1,0 +1,23 @@
+{
+  "title": "Entrepôt de données et gouvernance pour un groupe de distribution",
+  "service_line": "Data Platform",
+  "sector": "Distribution spécialisée",
+  "client_label": "Un groupe de distribution multi-enseignes",
+  "client_nameable": false,
+  "context": "Sept bases métier coexistaient sans référentiel commun, ce qui rendait tout chiffre consolidé contestable en comité de direction.",
+  "solution": "Entrepôt Snowflake en trois couches, reprise de l'historique sur cinq ans, catalogue de données, propriétaires désignés, règles de qualité et traçabilité des transformations. Transfert de compétences vers l'équipe interne sur les six derniers mois.",
+  "outcome": "Un chiffre consolidé unique et traçable jusqu'à sa source, et une équipe interne autonome sur les transformations courantes.",
+  "technologies": [
+    "Snowflake",
+    "dbt",
+    "gouvernance des données",
+    "qualité des données",
+    "entrepôt de données"
+  ],
+  "year_start": 2023,
+  "year_end": 2024,
+  "duration_months": 14,
+  "team_size": 6,
+  "budget_band": "250 à 500 k€",
+  "provenance": "seed"
+}

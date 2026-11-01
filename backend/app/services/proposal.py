@@ -88,6 +88,78 @@ def _approach(technologies: list[str]) -> str:
     return " ".join(parts)
 
 
+def _montant(valeur: Any, devise: str) -> str:
+    """Un montant formaté à la française, ou rien du tout."""
+    if valeur in (None, ""):
+        return ""
+    try:
+        entier = int(round(float(valeur)))
+    except (TypeError, ValueError):
+        return ""
+    return f"{entier:,}".replace(",", "\u202f") + f" {devise or 'EUR'}"
+
+
+def build_budget(tender: Any, team_size: int) -> dict[str, str]:
+    """Le bloc budgétaire : des enregistrements, et une division.
+
+    La plateforme ne connaît pas la durée d'une mission — elle n'est écrite
+    nulle part sous une forme exploitable — donc elle **ne propose aucun
+    montant**. Elle retourne le calcul : l'enveloppe annoncée par l'acheteur,
+    divisée par le tarif journalier de référence, donne le nombre de
+    jours·homme que cette enveloppe finance. Les deux termes sont des données,
+    le résultat en découle, et rien n'est affirmé sur le prix que nous
+    proposerons.
+
+    C'est volontairement moins qu'un chiffrage. Un chiffrage engage, et la
+    plateforme n'a pas de quoi en produire un honnête ; le mémoire financier
+    reste écrit par un humain.
+    """
+    from app.core.config import load_yaml_config
+
+    try:
+        grille = load_yaml_config("pricing")
+    except Exception:
+        grille = {}
+
+    tarif = grille.get("average_daily_rate")
+    devise = getattr(tender, "currency", None) or grille.get("currency") or "EUR"
+    annonce = getattr(tender, "estimated_budget", None)
+
+    bloc = {
+        "budget_annonce": _montant(annonce, devise),
+        "budget_tarif": _montant(tarif, devise) + " / jour" if tarif else "",
+        "budget_base": str(grille.get("basis_label") or ""),
+        "budget_equipe": (
+            f"{team_size} consultant{'s' if team_size > 1 else ''} retenu"
+            f"{'s' if team_size > 1 else ''}"
+            if team_size
+            else ""
+        ),
+        "budget_charge": "",
+        "budget_note": "",
+    }
+
+    if annonce and tarif:
+        try:
+            jours = int(round(float(annonce) / float(tarif)))
+        except (TypeError, ValueError, ZeroDivisionError):
+            jours = 0
+        if jours > 0:
+            bloc["budget_charge"] = f"≈ {jours:,}".replace(",", "\u202f") + " jours·homme"
+            bloc["budget_note"] = (
+                "Lecture de l'enveloppe annoncée par l'acheteur au tarif de "
+                "référence. Ce n'est pas une offre de prix : le chiffrage est "
+                "établi dans le mémoire financier."
+            )
+    elif not annonce:
+        bloc["budget_note"] = (
+            "L'acheteur n'a pas publié de montant estimé pour cette "
+            "consultation."
+        )
+
+    return bloc
+
+
 def build_deck_context(
     *,
     shortlist: Any,
@@ -177,6 +249,16 @@ def build_deck_context(
         context[f"membre{index}_atouts"] = (member or {}).get("atouts") or []
         if member is None:
             empty.append(f"bloc consultant {index}")
+        elif not context[f"membre{index}_nom"]:
+            # Le consultant est bien retenu, mais la plateforme n'a pas su
+            # lire son nom dans le CV. Le distinguer d'un bloc absent : l'un
+            # se remplit en retenant un profil de plus, l'autre en corrigeant
+            # un CV illisible.
+            empty.append(f"nom du consultant {index}")
+
+    context.update(build_budget(tender, len(team)))
+    if not context["budget_annonce"]:
+        empty.append("enveloppe annoncée")
 
     if not context["approche"]:
         empty.append("approche")

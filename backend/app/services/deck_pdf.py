@@ -81,7 +81,16 @@ class _Deck:
     def __init__(self) -> None:
         from fpdf import FPDF
 
-        self.pdf = FPDF(orientation="L", unit="mm", format=(_WIDTH_MM, _HEIGHT_MM))
+        # `orientation="P"` avec un format déjà en paysage, et non l'inverse :
+        # fpdf2 **permute** les deux valeurs du tuple quand l'orientation est
+        # "L". Passer (297, 167) en "L" produisait donc une page de
+        # 167 × 297 — un portrait — pendant que toutes les fonctions de mise
+        # en page ci-dessous écrivent sur 297 mm de large. Le tiers droit de
+        # chaque diapositive, titres compris, tombait hors de la feuille.
+        #
+        # Le commentaire en tête de ce fichier annonçait « 16:9 » et personne
+        # n'avait ouvert le PDF.
+        self.pdf = FPDF(orientation="P", unit="mm", format=(_WIDTH_MM, _HEIGHT_MM))
         self.pdf.set_auto_page_break(False)
         self.pdf.set_margins(_MARGIN, _MARGIN, _MARGIN)
 
@@ -217,7 +226,28 @@ def render_deck_pdf(context: dict[str, Any]) -> bytes:
         y=row + 2, size=8, colour=_MUTED, x=right, width=right_width,
     )
 
-    # 7 — closing
+    # 7 — enveloppe
+    deck.slide(mark)
+    y = deck.heading("Enveloppe et dimensionnement")
+    deck.text(context.get("budget_annonce"), y=y + 4, size=28, bold=True,
+              colour=_ACCENT, width=78)
+    deck.text("annonces par l'acheteur pour cette consultation", y=y + 22, size=9,
+              colour=_MUTED, width=78)
+    right, right_width = _column_x(1, 2)
+    row = deck.text(context.get("budget_charge"), y=y + 4, size=14, bold=True,
+                    x=right, width=right_width)
+    base = _clean(context.get("budget_base"))
+    row = deck.text(
+        f"que cette enveloppe finance, au {base}" if base else "",
+        y=row, size=9, colour=_MUTED, x=right, width=right_width,
+    )
+    row = deck.text(context.get("budget_tarif"), y=row + 2, size=11, x=right,
+                    width=right_width)
+    row = deck.text(context.get("budget_equipe"), y=row, size=11, x=right,
+                    width=right_width)
+    deck.text(context.get("budget_note"), y=max(row, y + 46), size=8, colour=_MUTED)
+
+    # 8 — closing
     deck.slide(mark)
     y = deck.heading("Pour donner suite")
     y = deck.text(

@@ -66,6 +66,19 @@ def _as_dict(row: ApiCredential) -> dict[str, Any]:
     }
 
 
+async def _dump(session: AsyncSession, row: ApiCredential) -> dict[str, Any]:
+    """Sérialiser une ligne qui vient d'être écrite.
+
+    `_as_dict` seul ne suffit pas après une écriture : `updated_at` est posée
+    par le serveur, donc expirée dès le `flush()`, et la relire est une
+    entrée-sortie qu'un accès d'attribut ne peut pas attendre. Le
+    rafraîchissement se fait donc ici, où l'on a le droit d'attendre, et toute
+    route qui écrit passe par cette fonction plutôt que par `_as_dict`.
+    """
+    await session.refresh(row)
+    return _as_dict(row)
+
+
 def _probe(provider: str, api_key: str, base_url: str, model: str) -> tuple[str, str]:
     """One cheap call, to prove the key works before anything depends on it."""
     import httpx
@@ -210,7 +223,7 @@ async def save_credential(
         check=state,
         actor=principal.identity,
     )
-    return _as_dict(row)
+    return await _dump(session, row)
 
 
 @router.post("/{credential_id}/check", summary="Re-test a stored key")
@@ -223,21 +236,31 @@ async def check_credential(
 
     from app.services.credentials import decrypt_secret
 
+    # Tout ce dont le thread a besoin est lu ici, dans le contexte asynchrone,
+    # et passé par valeur. Lire `row.provider` depuis le thread paraît
+    # inoffensif, mais un attribut expiré y déclenche un chargement paresseux,
+    # donc une entrée-sortie hors contexte greenlet : SQLAlchemy lève
+    # `MissingGreenlet` et le bouton de diagnostic répond 500.
+    cipher = row.secret
+    provider = row.provider
+    base_url = row.base_url or ""
+    model = row.model or ""
+
     try:
-        secret = await anyio.to_thread.run_sync(lambda: decrypt_secret(row.secret))
+        secret = await anyio.to_thread.run_sync(lambda: decrypt_secret(cipher))
     except CredentialError as exc:
         row.last_check = "failed"
         row.last_check_detail = str(exc)[:300]
         await session.flush()
-        return _as_dict(row)
+        return await _dump(session, row)
 
     state, detail = await anyio.to_thread.run_sync(
-        lambda: _probe(row.provider, secret, row.base_url or "", row.model or "")
+        lambda: _probe(provider, secret, base_url, model)
     )
     row.last_check = state
     row.last_check_detail = detail or None
     await session.flush()
-    return _as_dict(row)
+    return await _dump(session, row)
 
 
 @router.delete(

@@ -1,0 +1,25 @@
+{
+  "title": "Plateforme d'unification de la donnée client pour une enseigne de mode",
+  "service_line": "Data Platform",
+  "sector": "Mode et e-commerce",
+  "client_label": "Une enseigne de mode internationale",
+  "client_nameable": false,
+  "context": "La connaissance client était éclatée entre le site marchand, le programme de fidélité, les caisses magasin et l'outil d'emailing. Un même client existait plusieurs fois sans que rien ne rapproche ses identités, ce qui rendait toute segmentation discutable.",
+  "solution": "Collecte des flux issus des quatre systèmes, résolution d'identité, construction d'un référentiel client unique et exposition vers les outils d'activation. Gestion du consentement et du droit à l'effacement intégrée au référentiel plutôt qu'ajoutée après coup.",
+  "outcome": "Une vue client unique servant à la fois le marketing et le service client, là où chaque équipe maintenait sa propre liste.",
+  "technologies": [
+    "Snowflake",
+    "Talend",
+    "SQL",
+    "résolution d'identité",
+    "référentiel client unique",
+    "RGPD"
+  ],
+  "year_start": 2023,
+  "year_end": 2024,
+  "duration_months": 11,
+  "team_size": 5,
+  "budget_band": "250 à 500 k€",
+  "provenance": "public",
+  "source_url": "https://www.olivesoft.fr/en/article/turning-data-overload-into-clear-customer-insights"
+}

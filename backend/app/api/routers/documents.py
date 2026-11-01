@@ -994,12 +994,18 @@ async def build_deck_render_context(
         # name it reads as a bug, which is what reading the first produced deck
         # showed. The CV's own `display_name` is the name; the label is the
         # last resort, for a profile the platform could not identify.
-        nom = entry.label
+        # Pas de repli sur `entry.label` : ce champ porte le libellé de la
+        # ligne de sélection, et pour un CV dont le nom n'a pas pu être
+        # extrait il contient l'intitulé de poste. Imprimé tel quel, il
+        # devient le nom d'une personne dans un document envoyé à un client.
+        # Sans nom sûr, le bloc reste vide et `build_deck_context` le compte
+        # parmi les sections non renseignées.
+        nom = ""
         poste = ""
         if entry.cv_id is not None:
             cv = await session.get(CV, entry.cv_id)
             if cv is not None:
-                nom = cv.display_name or nom
+                nom = (cv.display_name or "").strip()
                 structure = getattr(cv, "structure", None) or {}
                 experiences = structure.get("experiences") or []
                 if experiences:

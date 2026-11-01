@@ -266,6 +266,14 @@ criteria:
       - "nettoyage des locaux"
       - "nettoyage et d'entretien des locaux"
       - "entretien des locaux"
+      # Même leçon que ci-dessus, observée sur un avis importé à la main : un
+      # marché d'espaces verts obtenait 0,20 et la bande « peu pertinent ». Le
+      # score était juste — domaine métier à 0, aucun mot-clé — mais « peu
+      # pertinent » invite à regarder quand même. Le verrou, lui, dit la
+      # vérité : ce marché n'est pas du ressort de l'entreprise.
+      - "entretien des espaces verts"
+      - "espaces verts communaux"
+      - "élagage"
       - "mobilier de bureau"
       - "matériel médical"
 

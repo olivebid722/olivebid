@@ -1,0 +1,23 @@
+{
+  "title": "Déploiement de Salesforce Service Cloud pour une maison de luxe",
+  "service_line": "Salesforce Ecosystem",
+  "sector": "Luxe et maroquinerie",
+  "client_label": "Une maison de maroquinerie française",
+  "client_nameable": false,
+  "context": "Le service client était réparti sur quatre outils hérités d'acquisitions successives, sans vision unifiée du porteur de commande.",
+  "solution": "Déploiement de Service Cloud sur neuf pays, reprise de l'historique des interactions, automatisation des parcours de réclamation et de réparation, développements Apex là où la configuration ne suffisait pas.",
+  "outcome": "Un dossier client unique consultable par les neuf pays, et des parcours de réclamation suivis de bout en bout.",
+  "technologies": [
+    "Salesforce",
+    "Service Cloud",
+    "Apex",
+    "Salesforce Flow",
+    "Lightning"
+  ],
+  "year_start": 2024,
+  "year_end": 2025,
+  "duration_months": 12,
+  "team_size": 5,
+  "budget_band": "250 à 500 k€",
+  "provenance": "seed"
+}

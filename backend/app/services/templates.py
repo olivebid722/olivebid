@@ -203,6 +203,21 @@ _DECK_VARIABLES: tuple[Variable, ...] = (
              "Cinq consultants, dont deux ayant livré une mission comparable."),
     Variable("technologies_cles", "list", "Technologies clés",
              "Snowflake, Talend, Power BI"),
+    # -- Enveloppe. Aucune de ces valeurs n'est produite par un modèle : la
+    # -- première vient de l'avis, la deuxième de `config/pricing.yaml`, la
+    # -- troisième est leur quotient.
+    Variable("budget_annonce", "text", "Enveloppe annoncée par l'acheteur",
+             "260 000 EUR"),
+    Variable("budget_tarif", "text", "Tarif journalier de référence",
+             "720 EUR / jour"),
+    Variable("budget_charge", "text", "Charge que l'enveloppe finance",
+             "≈ 361 jours·homme"),
+    Variable("budget_equipe", "text", "Taille de l'équipe proposée",
+             "2 consultants retenus"),
+    Variable("budget_base", "text", "Base du tarif affiché",
+             "tarif journalier moyen de référence"),
+    Variable("budget_note", "text", "Mention accompagnant l'enveloppe",
+             "Ce n'est pas une offre de prix."),
     Variable("taux_couverture", "text", "Taux de couverture des exigences", "78 %"),
     Variable("couvertes", "text", "Exigences couvertes", "11"),
     Variable("non_couvertes", "text", "Exigences non couvertes", "3"),

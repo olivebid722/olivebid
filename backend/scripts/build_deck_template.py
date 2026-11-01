@@ -209,6 +209,44 @@ def _coverage(presentation):
     _footer(slide)
 
 
+def _budget(presentation):
+    """L'enveloppe, et ce qu'elle finance.
+
+    Trois valeurs, trois origines, toutes lisibles : le montant annoncé vient
+    de l'avis, le tarif de `config/pricing.yaml`, la charge est leur quotient.
+    Aucune n'est produite par un modèle — un prix inventé dans une proposition
+    engage l'entreprise, et c'est la seule chose que ce produit ne doit jamais
+    faire.
+
+    La mention du bas est rendue à l'identique du contexte, et elle dit que
+    ceci n'est pas une offre de prix. Une estimation lue comme un devis coûte
+    plus cher que pas d'estimation du tout.
+    """
+    slide = _blank(presentation)
+    _heading(slide, "Enveloppe et dimensionnement")
+
+    _text(slide, "{{ budget_annonce }}", left=MARGIN, top=Emu(1920240),
+          width=Emu(4114800), height=Emu(1097280), size=40, bold=True, color=ACCENT)
+    _text(slide, "annoncés par l'acheteur pour cette consultation", left=MARGIN,
+          top=Emu(3017520), width=Emu(4114800), height=Emu(731520), size=13,
+          color=MUTED)
+
+    right = Emu(5257800)
+    _text(slide, "{{ budget_charge }}", left=right, top=Emu(1920240),
+          width=Emu(5715000), height=Emu(640080), size=20, bold=True)
+    _text(slide, "que cette enveloppe finance, au {{ budget_base }}",
+          left=right, top=Emu(2560320), width=Emu(5715000), height=Emu(731520),
+          size=12, color=MUTED)
+    _text(slide, "{{ budget_tarif }}", left=right, top=Emu(3383280),
+          width=Emu(5715000), height=Emu(548640), size=15)
+    _text(slide, "{{ budget_equipe }}", left=right, top=Emu(3931920),
+          width=Emu(5715000), height=Emu(548640), size=15)
+
+    _text(slide, "{{ budget_note }}", left=MARGIN, top=Emu(4937760),
+          width=CONTENT_W, height=Emu(914400), size=11, color=MUTED)
+    _footer(slide)
+
+
 def _closing(presentation):
     slide = _blank(presentation)
     _heading(slide, "Pour donner suite")
@@ -236,6 +274,7 @@ def main() -> int:
     _team(presentation)
     _approach(presentation)
     _coverage(presentation)
+    _budget(presentation)
     _closing(presentation)
 
     out: Path = args.out

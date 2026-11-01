@@ -1,11 +1,9 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
-import type { Health, Page, Notification } from "../api/types";
+import type { Page, Notification } from "../api/types";
 import { Breadcrumb } from "./Breadcrumb";
 import { OliveMark } from "./Brand";
-import { HEALTH_LABEL } from "../lib/format";
-import { Dot } from "./ui";
 import { ThemeToggle } from "./ThemeToggle";
 
 /**
@@ -21,7 +19,7 @@ const NAV = [
   {
     section: "Pilotage",
     items: [
-      { to: "/", icon: "◈", label: "Tableau de bord", end: true },
+      { to: "/tableau-de-bord", icon: "◈", label: "Tableau de bord", end: true },
       { to: "/notifications", icon: "◉", label: "Notifications", badge: true },
     ],
   },
@@ -68,12 +66,6 @@ const NAV = [
 
 export function Layout() {
   const { pathname } = useLocation();
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: () => api.get<Health>("/health"),
-    refetchInterval: 15000,
-  });
-
   const unread = useQuery({
     queryKey: ["notifications", "unread-count"],
     queryFn: () =>
@@ -82,15 +74,6 @@ export function Layout() {
   });
   const unreadCount = unread.data?.total ?? 0;
 
-  const h = health.data;
-  const healthTone = !h
-    ? "gray"
-    : h.status === "healthy"
-    ? "green"
-    : h.degraded_components.length
-    ? "amber"
-    : "red";
-
   return (
     <div className="app">
       <aside className="sidebar">
@@ -98,7 +81,7 @@ export function Layout() {
             le premier élément du menu, juste dessous, et un lien qui double son
             voisin ne sert à rien. L'entrée, elle, ne s'affiche qu'à la première
             visite et n'aurait sinon aucun chemin de retour. */}
-        <Link className="brand" to="/bienvenue" title="Revoir la page d'accueil">
+        <Link className="brand" to="/" title="Revoir la page d'accueil">
           {/* La marque officielle OliveSoft, a ses couleurs. Elle
               remplace le carre de quatre pastilles qui tenait la place : un
               placeholder dans une soumission a un concours organise par
@@ -133,19 +116,6 @@ export function Layout() {
           </div>
         ))}
 
-        <div className="spacer" />
-        <div
-          className="row tiny muted"
-          style={{ padding: "10px", borderTop: "1px solid var(--line)" }}
-          title={h ? JSON.stringify(h.checks, null, 2) : ""}
-        >
-          <Dot color={healthTone} />
-          {/* « Système healthy » était la seule phrase mi-anglaise
-              mi-française de l'interface, et elle était affichée en
-              permanence, sur tous les écrans. */}
-          <span>{h ? `Système ${HEALTH_LABEL[h.status] ?? h.status}` : "…"}</span>
-          {h && <span className="mono" style={{ marginLeft: "auto" }}>v{h.version}</span>}
-        </div>
       </aside>
 
       {/* `key` on the route path replays the entrance animation on every
@@ -154,7 +124,7 @@ export function Layout() {
       <main className="main" key={pathname}>
         <Breadcrumb />
         <div className="page-enter">
-          <Outlet context={{ health: h }} />
+          <Outlet />
         </div>
       </main>
     </div>

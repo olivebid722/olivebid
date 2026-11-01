@@ -1,11 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createBrowserRouter, redirect, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { ToastProvider } from "./components/toast";
 import { Layout } from "./components/Layout";
 import { Dashboard } from "./pages/Dashboard";
-import { Landing, ENTERED_KEY } from "./pages/Landing";
+import { Landing } from "./pages/Landing";
 import { Tenders } from "./pages/Tenders";
 import { Scrape } from "./pages/Scrape";
 import { Upload } from "./pages/Upload";
@@ -27,53 +27,36 @@ const qc = new QueryClient({
   },
 });
 
-/**
- * Première visite : passer par l'entrée.
- *
- * Écrit comme un `loader` et non comme un `<Navigate>` dans l'élément : les
- * loaders de toutes les routes correspondantes s'exécutent avant le premier
- * rendu, donc la redirection n'affiche pas une image du tableau de bord
- * complet — barre latérale, en-tête — avant de l'emporter. Un portail qui
- * laisse voir ce qu'il y a derrière avant de s'ouvrir n'est pas un portail.
- *
- * En cas d'échec de lecture du stockage — navigation privée, site data
- * bloquées — on va au tableau de bord. L'erreur par défaut doit être de
- * laisser travailler, pas de barrer la route.
- */
-function gate() {
-  try {
-    if (window.localStorage.getItem(ENTERED_KEY) !== "1") {
-      return redirect("/bienvenue");
-    }
-  } catch {
-    /* ignoré volontairement — voir ci-dessus */
-  }
-  return null;
-}
-
 const router = createBrowserRouter([
-  // Hors du `Layout` : l'entrée occupe tout l'écran, sans barre latérale ni
-  // en-tête. Elle reste atteignable à la main, ce qui est ce qui permet de la
-  // remontrer pendant une démonstration sans vider le stockage du navigateur.
+  // L'entrée EST la racine. Elle occupe tout l'écran, sans barre latérale ni
+  // en-tête, et s'affiche sans condition : ouvrir `localhost:3000` suffit à
+  // la revoir. Le portail ne reposait plus sur rien de mémorisé, donc rien à
+  // vider pour recommencer une démonstration.
+  //
+  // `/bienvenue` reste un alias : la documentation, les captures et les liens
+  // déjà écrits y renvoient.
+  { path: "/", element: <Landing /> },
   { path: "/bienvenue", element: <Landing /> },
   {
-    path: "/",
+    // Route sans chemin : le `Layout` enveloppe les écrans sans occuper `/`,
+    // que l'entrée prend désormais. Les enfants portent donc des chemins
+    // absolus.
     element: <Layout />,
     children: [
-      { index: true, element: <Dashboard />, loader: gate },
-      { path: "tenders", element: <Tenders /> },
-      { path: "scrape", element: <Scrape /> },
-      { path: "upload", element: <Upload /> },
-      { path: "matching/cv-import", element: <ImportCvs /> },
-      { path: "matching/recherche", element: <ProfileSearch /> },
-      { path: "dossiers", element: <Dossiers /> },
-      { path: "schedules", element: <Schedules /> },
-      { path: "sources", element: <Sources /> },
-      { path: "notifications", element: <Notifications /> },
-      { path: "admin/gabarits", element: <Templates /> },
-      { path: "references", element: <References /> },
-      { path: "admin/cles", element: <ApiKeys /> },
-      { path: "admin", element: <Admin /> },
+      { path: "/tableau-de-bord", element: <Dashboard /> },
+      { path: "/tenders", element: <Tenders /> },
+      { path: "/scrape", element: <Scrape /> },
+      { path: "/upload", element: <Upload /> },
+      { path: "/matching/cv-import", element: <ImportCvs /> },
+      { path: "/matching/recherche", element: <ProfileSearch /> },
+      { path: "/dossiers", element: <Dossiers /> },
+      { path: "/schedules", element: <Schedules /> },
+      { path: "/sources", element: <Sources /> },
+      { path: "/notifications", element: <Notifications /> },
+      { path: "/admin/gabarits", element: <Templates /> },
+      { path: "/references", element: <References /> },
+      { path: "/admin/cles", element: <ApiKeys /> },
+      { path: "/admin", element: <Admin /> },
     ],
   },
 ]);

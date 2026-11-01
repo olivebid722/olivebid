@@ -31,7 +31,15 @@ Run from ``backend/``::
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
+
+# Le dossier de ce script, explicitement : lance en mode isole (`python -I`)
+# ou importe depuis ailleurs, Python ne l'ajoute pas lui-meme, et l'import
+# ci-dessous echouerait pour une raison sans rapport avec le sujet.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from seed_dossiers import render_dossier
 
 DEFAULT_OUT = Path("data/seed/pages")
 
@@ -298,13 +306,25 @@ def _listing(rows: list[dict], page: int) -> str:
 
 def _detail(c: dict) -> str:
     cpv = " ".join(f'<span class="cpv">{code}</span>' for code in c["cpv"])
+
+    # Le contexte, puis le cahier des charges quand la consultation en a
+    # un. Les deux vivent dans `div.description` parce que c'est ce que le
+    # connecteur lit, et que le rapprochement concatene ensuite
+    # `description` et `extracted_text` : ecrire ailleurs reviendrait a
+    # ecrire nulle part.
+    corps = _clean(c["description"])
+    dossier = render_dossier(c["ref"])
+    if dossier:
+        blocs = dossier.split("\n\n")
+        corps += "\n" + "\n".join(f"  <p>{_clean(b)}</p>" for b in blocs)
+
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="utf-8"><title>{c['ref']}</title></head>
 <body>
 <h1>{c['title']}</h1>
 <div class="description">
-  {_clean(c['description'])}
+  {corps}
 </div>
 <p>Acheteur : <span class="buyer">{c['buyer']}</span></p>
 <p>Date limite : <span class="deadline">{c['deadline']}</span></p>

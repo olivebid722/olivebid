@@ -32,17 +32,20 @@ l'argument le plus solide du projet.
 
 ## A — Entrée et navigation
 
-Le portail de première visite, le logo en volume, et la cohérence de la coque.
+L'accueil, le logo en volume, et la cohérence de la coque.
 
-- [ ] **A1.** Ouvrir une fenêtre de navigation privée sur `localhost:3000/`
-  - **Attendu** — Redirection vers `/bienvenue`, sans que la barre latérale n'apparaisse une seule image
+- [ ] **A1.** Ouvrir `localhost:3000/`
+  - **Attendu** — La page d'accueil, sans barre latérale ni en-tête
+  - **Échec si** — Le tableau de bord s'affiche : l'accueil n'est plus conditionné à une première visite, il doit sortir à chaque fois
 - [ ] **A2.** Regarder le logo en haut de l'entrée, puis bouger la souris horizontalement
   - **Attendu** — L'olive est en volume, se balance lentement et suit le curseur
 - [ ] **A3.** Comparer les quatre chiffres des phases à ceux du tableau de bord
   - **Attendu** — Les mêmes des deux côtés — ce sont les compteurs réels de la base, pas des valeurs d'affichage
   - **Échec si** — Deux écrans qui annoncent des totaux différents pour la même phase en inventent au moins un
-- [ ] **A4.** Cliquer « Entrer dans la plateforme », puis revenir sur `/`
-  - **Attendu** — Le tableau de bord s'affiche directement : le portail ne se remontre pas
+- [ ] **A4.** Cliquer « Entrer dans la plateforme »
+  - **Attendu** — Le tableau de bord, à l'adresse `/tableau-de-bord`
+- [ ] **A4b.** Revenir sur `localhost:3000/`
+  - **Attendu** — L'accueil de nouveau. Rien n'est mémorisé, donc rien n'est à vider pour recommencer une démonstration
 - [ ] **A5.** Cliquer le logo OliveSoft en haut de la barre latérale
   - **Attendu** — Retour à l'entrée
 - [ ] **A6.** Recharger `/bienvenue` et appuyer sur `Entrée` sans rien cliquer

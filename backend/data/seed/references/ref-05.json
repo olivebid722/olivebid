@@ -1,0 +1,24 @@
+{
+  "title": "Plateforme de dépôt et agent conversationnel pour une agence publique",
+  "service_line": "AI Development",
+  "sector": "Administration publique",
+  "client_label": "Une agence publique de propriété intellectuelle",
+  "client_nameable": false,
+  "context": "La procédure de dépôt générait un volume d'appels et de courriels que les agents ne pouvaient plus absorber, pour des questions très majoritairement répétitives et déjà traitées par les guides de procédure.",
+  "solution": "Mise en place d'un agent conversationnel répondant à partir du corpus réglementaire, rattachant chaque réponse à sa source, qualifiant la demande et passant la main à un agent humain dès que la question sort du cadre couvert.",
+  "outcome": "Les demandes répétitives traitées sans intervention humaine, et une trace de la source réglementaire sur chaque réponse donnée.",
+  "technologies": [
+    "agent conversationnel",
+    "traitement du langage naturel",
+    "Python",
+    "RAG",
+    "LLM"
+  ],
+  "year_start": 2023,
+  "year_end": 2024,
+  "duration_months": 10,
+  "team_size": 4,
+  "budget_band": "120 à 250 k€",
+  "provenance": "public",
+  "source_url": "https://www.olivesoft.fr/en/services"
+}

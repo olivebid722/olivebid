@@ -1,0 +1,24 @@
+{
+  "title": "Activation de la donnée commerciale pour un distributeur",
+  "service_line": "BI & Dashboarding",
+  "sector": "Distribution spécialisée",
+  "client_label": "Un distributeur spécialisé européen",
+  "client_nameable": false,
+  "context": "Les équipes commerciales pilotaient sur des extractions reconstruites à la main chaque mois, avec des écarts récurrents entre directions et aucune définition partagée des indicateurs.",
+  "solution": "Cadrage des indicateurs avec les métiers, construction d'une couche sémantique commune et réalisation des tableaux de bord sous Power BI pour les directions commerciale, logistique et financière.",
+  "outcome": "Un jeu d'indicateurs unique opposable entre directions, et un reporting mensuel qui ne se reconstruit plus à la main.",
+  "technologies": [
+    "Power BI",
+    "SQL",
+    "couche sémantique",
+    "DAX",
+    "modélisation dimensionnelle"
+  ],
+  "year_start": 2023,
+  "year_end": 2024,
+  "duration_months": 8,
+  "team_size": 4,
+  "budget_band": "120 à 250 k€",
+  "provenance": "public",
+  "source_url": "https://www.olivesoft.fr/en/article/from-fragmented-data-to-growth"
+}

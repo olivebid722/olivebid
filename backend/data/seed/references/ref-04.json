@@ -1,0 +1,24 @@
+{
+  "title": "Intégration d'un SIRH international avec les paies locales",
+  "service_line": "Data Integration",
+  "sector": "Industrie manufacturière",
+  "client_label": "Un groupe industriel présent dans onze pays",
+  "client_nameable": false,
+  "context": "Le déploiement de SAP SuccessFactors devait s'articuler avec sept systèmes de paie locaux, un annuaire interne et l'outil de gestion des temps, sans ressaisie et sans circulation de données de paie hors des pays concernés.",
+  "solution": "Conception et mise en œuvre des flux temps réel et batch sous MuleSoft, gestion des rejets et des reprises, supervision des échanges et documentation des contrats d'interface.",
+  "outcome": "Des flux RH et paie synchronisés en continu, avec une reprise explicite des rejets plutôt qu'un rattrapage manuel en fin de mois.",
+  "technologies": [
+    "MuleSoft",
+    "SAP SuccessFactors",
+    "API management",
+    "intégration de données",
+    "flux de données"
+  ],
+  "year_start": 2022,
+  "year_end": 2024,
+  "duration_months": 16,
+  "team_size": 6,
+  "budget_band": "250 à 500 k€",
+  "provenance": "public",
+  "source_url": "https://www.olivesoft.fr/en/article/building-unified-hr-solution-seamless-employee-management"
+}

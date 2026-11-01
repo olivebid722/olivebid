@@ -93,7 +93,11 @@ export function Upload() {
 
           <Card title="Métadonnées (optionnel)">
             <div className="field">
-              <label>Titre (sinon extrait du document)</label>
+              {/* Le libellé promettait une extraction depuis le document. C'est vrai
+                  d'un HTML, dont le validateur lit le texte, et faux d'un PDF :
+                  son contenu n'est extrait qu'ensuite, par le pipeline, et le
+                  titre retombe alors sur le nom du fichier. */}
+              <label>Titre (sinon déduit du document, ou du nom de fichier)</label>
               <input
                 className="input"
                 value={meta.title}

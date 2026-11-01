@@ -171,7 +171,10 @@ function Prefs() {
   const current = pref ?? load.data ?? null;
 
   const save = useMutation({
-    mutationFn: (p: Preference) => api.put<Preference>("/preferences", p),
+    // `id` et `user_id` sont posés par le serveur et refusés en écriture.
+    // Les renvoyer faisait échouer tout enregistrement suivant le premier.
+    mutationFn: ({ id: _id, user_id: _userId, ...writable }: Preference) =>
+      api.put<Preference>("/preferences", writable),
     onSuccess: () => toast.ok("Préférences enregistrées"),
     onError: (e) => toast.err("Échec", (e as Error).message),
   });

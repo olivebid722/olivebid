@@ -1,0 +1,39 @@
+# =============================================================================
+# Tarifs de référence OliveSoft.
+#
+# Ce fichier existe pour une raison précise : sans lui, la seule façon de
+# faire apparaître un budget dans une proposition commerciale serait de le
+# faire écrire par un modèle. Un prix inventé dans un document envoyé à un
+# acheteur est la faute la plus coûteuse que cette plateforme puisse
+# commettre — plus grave qu'une compétence inventée dans un CV, parce qu'un
+# prix engage.
+#
+# Un tarif est donc une donnée, saisie et versionnée, au même titre qu'une
+# référence projet. La proposition n'affiche que des montants dont chaque
+# terme est lisible ici ou dans la base.
+#
+# CE QUI EST CALCULÉ, ET COMMENT. La plateforme ne connaît pas la durée d'une
+# mission : elle n'est écrite nulle part sous forme exploitable. Elle ne
+# propose donc aucun montant de son côté. Elle fait l'inverse, et c'est le
+# seul calcul honnête disponible :
+#
+#     jours·homme couverts = enveloppe annoncée par l'acheteur / tarif moyen
+#
+# Les deux termes sont des enregistrements, et le résultat dit quelque chose
+# d'utile à un commercial — « cette enveloppe paie environ tant de jours » —
+# sans rien affirmer sur le prix que nous proposerons. Le chiffrage réel reste
+# un acte humain, et le mémoire financier reste à produire à la main.
+# =============================================================================
+
+version: "2026.1"
+currency: "EUR"
+
+#: Tarif journalier moyen, toutes séniorités confondues. Volontairement un
+#: seul chiffre : la plateforme ne connaît pas la séniorité d'un consultant —
+#: elle n'est structurée nulle part dans les CV — et une grille détaillée
+#: donnerait une précision que la donnée ne porte pas.
+average_daily_rate: 720
+
+#: Affiché sous le montant, mot pour mot. Une estimation sans sa base est une
+#: affirmation.
+basis_label: "tarif journalier moyen de référence, toutes séniorités confondues"
